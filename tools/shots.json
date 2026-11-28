@@ -1,0 +1,6 @@
+[
+  { "file": "1-ledger.jpg", "path": "#/", "viewport": { "width": 1120, "height": 700 } },
+  { "file": "2-filtered.jpg", "path": "#/?q=oven&cat=Kitchen&min=20", "viewport": { "width": 1120, "height": 700 } },
+  { "file": "3-deal-record.jpg", "path": "#/deal/hexclad-6pc-hexclad-set-w-lids-grid", "viewport": { "width": 1120, "height": 700 } },
+  { "file": "4-phone.jpg", "path": "#/?verdict=low", "viewport": { "width": 390, "height": 844 } }
+]

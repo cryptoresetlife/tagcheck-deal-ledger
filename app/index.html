@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tagcheck: Black Friday deals checked against their price history</title>
+  <meta name="description" content="Black Friday and Cyber Monday deals read at the store, each compared with what the same store charged before the sale.">
+  <link rel="stylesheet" href="css/ledger.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="masthead" id="masthead">
+    <a class="brand" href="#/" id="brand-link"><span class="brand-mark" aria-hidden="true">✓</span>Tagcheck</a>
+    <p class="brand-line">Black Friday &amp; Cyber Monday deals, checked against the price <em>before</em> the sale</p>
+    <p class="brand-stats" id="site-stats"></p>
+  </header>
+
+  <main id="finder">
+    <form class="controls" id="deal-controls" autocomplete="off">
+      <div class="controls-row">
+        <label class="search" for="search-box">
+          <span class="visually-hidden">Search deals</span>
+          <input id="search-box" type="search" name="q" placeholder="Search product, store or category: pizza oven, headphones, Ooni…">
+        </label>
+        <label class="picker">Store
+          <select id="store-filter" name="store"></select>
+        </label>
+        <label class="picker">Sort
+          <select id="sort-order" name="sort"></select>
+        </label>
+      </div>
+      <div class="chip-row" id="category-filter" role="group" aria-label="Category"></div>
+      <div class="chip-pair">
+        <div class="chip-row" id="discount-filter" role="group" aria-label="Minimum discount"></div>
+        <div class="chip-row" id="verdict-filter" role="group" aria-label="Is it really a deal?"></div>
+      </div>
+    </form>
+
+    <p class="result-line" id="result-line" aria-live="polite"></p>
+    <section class="ledger" id="deal-ledger" aria-label="Deals"></section>
+    <section class="deal-sheet" id="deal-sheet" hidden></section>
+  </main>
+
+  <footer class="method" id="method">
+    <h2>How a deal gets on this page</h2>
+    <ol>
+      <li><b>Read at the store.</b> Every sale price and "was" price here was read on the store's own product page, in US dollars, at the check time shown on the deal.</li>
+      <li><b>Compared with its past.</b> The same page's earlier prices come from Internet Archive Wayback Machine captures; each one is linked on the deal's record.</li>
+      <li><b>Judged plainly.</b> True low, good price, routine sale, no real cut, or unproven when there is too little history. A "was" price the store never charged is called out.</li>
+    </ol>
+    <p class="method-note" id="data-note"></p>
+  </footer>
+</body>
+</html>

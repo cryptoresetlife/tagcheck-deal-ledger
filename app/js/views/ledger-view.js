@@ -1,0 +1,42 @@
+// The deal ledger: one row per deal with its verdict stamp, product, store, prices, evidence, check time and
+// store link. Rows become stacked cards on a phone (see css/ledger.css).
+
+import { checkedLabel, escapeHtml, money, plural } from '../format.js';
+import { SORT_NOTES } from '../query.js';
+import { priceSparkline } from '../sparkline.js';
+import { VERDICTS } from '../verdict.js';
+
+function dealRow({ deal, verdict }) {
+  const name = escapeHtml(deal.name);
+  const store = escapeHtml(deal.store);
+  return `<article class="deal deal-${verdict.key}">
+    <div class="deal-stamp"><span class="stamp stamp-${verdict.key}">${VERDICTS[verdict.key].label}</span>${verdict.wasInflated ? '<span class="flag-inflated" title="The crossed-out price never appears in the archive">"Was" inflated</span>' : ''}</div>
+    <div class="deal-what">
+      <h3><a href="#/deal/${encodeURIComponent(deal.id)}">${name}</a></h3>
+      <p class="deal-meta"><b>${store}</b> · ${escapeHtml(deal.cat)}${deal.variant ? ` · ${escapeHtml(deal.variant)}` : ''}</p>
+    </div>
+    <div class="deal-price">
+      <span class="price-now">${money(deal.sale)}</span>
+      <span class="price-was"><s>${money(deal.usual)}</s> usual</span>
+      <span class="price-cut">−${verdict.storeCut}%</span>
+    </div>
+    <div class="deal-proof">
+      ${priceSparkline(deal)}
+      <p>${escapeHtml(verdict.evidence)}</p>
+    </div>
+    <div class="deal-act">
+      <a class="go" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">See it at ${store} ↗</a>
+      <span class="checked">Checked ${checkedLabel(deal.checked)}<br>on ${escapeHtml(deal.host)}</span>
+    </div>
+  </article>`;
+}
+
+export function renderLedger(shown, total, query) {
+  const line = document.getElementById('result-line');
+  const filtered = shown.length !== total;
+  line.innerHTML = `<b>${plural(shown.length, 'deal')}</b>${filtered ? ` of ${total}` : ''} · ${SORT_NOTES[query.sort]}${filtered ? ' · <a href="#/" id="clear-filters">clear filters</a>' : ''}`;
+  const ledger = document.getElementById('deal-ledger');
+  ledger.innerHTML = shown.length
+    ? shown.map(dealRow).join('')
+    : '<p class="ledger-empty">No deal matches those filters. <a href="#/">Show every deal</a></p>';
+}
