@@ -19,7 +19,7 @@ function lastYearNote(deal, verdict) {
 function elsewhereNote(deal) {
   const rival = bestElsewhere(deal);
   if (!rival) return '';
-  return `<p class="elsewhere is-${rival.standing}"><a href="${escapeHtml(rival.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(compareLabel(deal, rival))}</a></p>`;
+  return `<a class="elsewhere is-${rival.standing}" href="${escapeHtml(rival.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(rival.store)}: ${money(rival.price)}, checked ${checkedLabel(rival.checked)}">${escapeHtml(compareLabel(deal, rival))}</a>`;
 }
 
 function dealRow({ deal, verdict }) {
@@ -30,7 +30,6 @@ function dealRow({ deal, verdict }) {
     <div class="deal-what">
       <h3><a href="#/deal/${encodeURIComponent(deal.id)}">${name}</a></h3>
       <p class="deal-meta"><b>${store}</b> · ${escapeHtml(deal.cat)}${deal.variant ? ` · ${escapeHtml(deal.variant)}` : ''}</p>
-      ${elsewhereNote(deal)}
     </div>
     <div class="deal-price">
       <span class="price-now">${money(deal.sale)}</span>
@@ -39,8 +38,8 @@ function dealRow({ deal, verdict }) {
       ${lastYearNote(deal, verdict)}
     </div>
     <div class="deal-proof">
-      ${priceSparkline(deal)}
-      <p>${escapeHtml(verdict.evidence)}</p>
+      <div class="proof-chart">${priceSparkline(deal)}${elsewhereNote(deal)}</div>
+      <p class="proof-text">${escapeHtml(verdict.evidence)}</p>
     </div>
     <div class="deal-act">
       <a class="go" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">See at ${store} ↗</a>

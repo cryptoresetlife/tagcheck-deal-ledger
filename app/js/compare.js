@@ -24,5 +24,5 @@ export function compareLabel(deal, other) {
   const standing = compareTo(deal, other);
   if (standing === 'same') return `Same price at ${other.store}`;
   const gap = money(Math.abs(other.price - deal.sale));
-  return standing === 'cheaper' ? `${gap} cheaper at ${other.store}: ${money(other.price)}` : `${other.store} charges ${money(other.price)}`;
+  return standing === 'cheaper' ? `${gap} cheaper at ${other.store}` : `${gap} more at ${other.store}`;
 }

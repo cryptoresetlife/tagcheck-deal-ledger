@@ -41,6 +41,8 @@ export function judgeDeal(deal) {
   const earlier = earlierPrices(deal);
   const storeCut = percentOff(deal.sale, deal.usual);
   const lastYear = lastBlackFriday(deal);
+  const rival = bestElsewhere(deal);
+  const undercut = rival && rival.standing === 'cheaper' ? Math.round((1 - rival.price / deal.sale) * 100) : 0;
   if (earlier.length < 2) {
     return {
       key: 'unproven',
@@ -51,7 +53,8 @@ export function judgeDeal(deal) {
       evidence: earlier.length
         ? `Only 1 archived price (${money(earlier[0].price)} on ${dayLabel(earlier[0].date)}); the ${money(deal.usual)} "was" price is the store's own claim.`
         : `No archived price for this page; the ${money(deal.usual)} "was" price is the store's own claim.`,
-      score: storeCut * 0.35,
+      // Without a price record the tag's discount counts for little; a lower price elsewhere still counts against.
+      score: storeCut * 0.35 - undercut * 2 + (rival && !undercut ? 6 : 0),
     };
   }
 
@@ -84,9 +87,11 @@ export function judgeDeal(deal) {
   }
 
   // A lower price for the same product at another store counts against the deal, whatever its own history says.
-  const rival = bestElsewhere(deal);
-  const undercut = rival && rival.standing === 'cheaper' ? Math.round((1 - rival.price / deal.sale) * 100) : 0;
   if (undercut) evidence = `Cheaper at ${rival.store} right now: ${money(rival.price)}. ${evidence}`;
-  const bonus = { low: 12, good: 4, routine: -15, flat: -25 }[key];
-  return { key, storeCut, realCut, wasInflated, lastYear, typical, lowest, highest, earlierCount: earlier.length, evidence, score: realCut + bonus - undercut * 2 };
+  // The score behind "best deals first": the real cut, moved by the verdict and by how well the price is backed up.
+  let score = realCut + { low: 12, good: 4, routine: -15, flat: -25 }[key] - undercut * 2;
+  if (rival && !undercut) score += 6; // another store was checked and does not beat it
+  if (lastYear && deal.sale < lastYear.price * 0.995) score += 6; // cheaper than last Black Friday
+  if (earlier.length >= 6) score += 3; // a long price record
+  return { key, storeCut, realCut, wasInflated, lastYear, typical, lowest, highest, earlierCount: earlier.length, evidence, score };
 }
