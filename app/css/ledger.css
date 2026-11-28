@@ -97,6 +97,12 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 18px 28px; }
 .price-was { font-size: 12.5px; color: var(--soft); white-space: nowrap; }
 .price-cut { justify-self: start; padding: 0 5px; border-radius: 3px; background: var(--ink); color: #ffd23f; font: 700 13px/1.4 var(--mono); }
 
+.price-lastyear { flex: 1 0 100%; font: 600 11.5px/1.3 var(--sans); color: var(--soft); white-space: nowrap; }
+.price-lastyear.is-beats { color: var(--low); }
+.price-lastyear.is-worse { color: var(--flat); }
+.terms { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; color: #3d382f; }
+.terms li { margin: 3px 0; }
+
 .deal-proof { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
 .deal-proof p { margin: 0; font-size: 12.5px; line-height: 1.3; color: #3d382f; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .spark { display: block; overflow: visible; }
@@ -107,7 +113,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 18px 28px; }
 .spark-none { display: inline-block; width: 132px; font: italic 12px var(--serif); color: var(--soft); text-align: center; }
 
 .deal-act { display: grid; gap: 4px; justify-items: stretch; }
-.go { display: block; padding: 5px 8px; border-radius: 4px; background: var(--accent); color: #fff; font: 600 13.5px/1.2 var(--sans); text-align: center; text-decoration: none; }
+.go { display: block; padding: 5px 6px; border-radius: 4px; background: var(--accent); color: #fff; font: 600 13px/1.2 var(--sans); text-align: center; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .go:hover { background: #162b68; }
 .checked { font: 11px/1.25 var(--mono); color: var(--soft); text-align: center; }
 .ledger-empty { margin: 0; padding: 34px 16px; text-align: center; font: italic 17px var(--serif); }
@@ -185,6 +191,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 18px 28px; }
   .spark-none { width: 96px; }
   .deal-act { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
   .go { padding: 10px 8px; font-size: 15px; }
+  .go-big { white-space: normal; }
   .checked { text-align: right; }
   .sheet-head { grid-template-columns: 1fr; padding: 14px; }
   .sheet-head h2 { font-size: 22px; }

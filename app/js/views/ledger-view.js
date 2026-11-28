@@ -6,6 +6,14 @@ import { SORT_NOTES } from '../query.js';
 import { priceSparkline } from '../sparkline.js';
 import { VERDICTS } from '../verdict.js';
 
+// "Black Friday 2025: $359.10", when the archive holds that week's price for this product.
+function lastYearNote(deal, verdict) {
+  if (!verdict.lastYear) return '';
+  const then = verdict.lastYear.price;
+  const tone = deal.sale < then * 0.995 ? 'beats' : deal.sale > then * 1.005 ? 'worse' : 'same';
+  return `<span class="price-lastyear is-${tone}" title="Price on this page during Black Friday week 2025">BF 2025: ${money(then)}</span>`;
+}
+
 function dealRow({ deal, verdict }) {
   const name = escapeHtml(deal.name);
   const store = escapeHtml(deal.store);
@@ -19,13 +27,14 @@ function dealRow({ deal, verdict }) {
       <span class="price-now">${money(deal.sale)}</span>
       <span class="price-was"><s>${money(deal.usual)}</s> usual</span>
       <span class="price-cut">−${verdict.storeCut}%</span>
+      ${lastYearNote(deal, verdict)}
     </div>
     <div class="deal-proof">
       ${priceSparkline(deal)}
       <p>${escapeHtml(verdict.evidence)}</p>
     </div>
     <div class="deal-act">
-      <a class="go" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">See it at ${store} ↗</a>
+      <a class="go" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">See at ${store} ↗</a>
       <span class="checked">Checked ${checkedLabel(deal.checked)}<br>on ${escapeHtml(deal.host)}</span>
     </div>
   </article>`;

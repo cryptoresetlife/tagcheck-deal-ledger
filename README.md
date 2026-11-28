@@ -24,7 +24,8 @@ archived price is shown next to the discount on the tag.
 - `app/` is the whole site: static files, no build step, no network requests.
   - `index.html`, `css/ledger.css`
   - `js/app.js` (routing and wiring), `js/query.js` (search, filters, sorting, hash state),
-    `js/verdict.js` (the verdict rules), `js/sparkline.js`, `js/format.js`
+    `js/verdict.js` (the verdict rules), `js/deal-model.js` (expands the compact data records),
+    `js/sparkline.js`, `js/format.js`
   - `js/views/` (filter bar, deal ledger, one deal's price record)
   - `data/deals.js` (the checked deals and their archived prices, each with its source link)
 - `main.ts` hands the site in: it copies `app/` and `screenshots/` to the output directory and writes

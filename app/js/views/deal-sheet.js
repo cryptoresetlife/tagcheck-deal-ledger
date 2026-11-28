@@ -4,6 +4,25 @@ import { checkedLabel, dayLabel, escapeHtml, money, percentOff } from '../format
 import { priceSparkline } from '../sparkline.js';
 import { VERDICTS, earlierPrices } from '../verdict.js';
 
+const HOW_READ = {
+  'variant id': "the page's own offer data for this exact option",
+  sku: "the page's own offer data, matched by SKU",
+  'single price': 'the one price the page states for every option',
+  'displayed price': 'the price the page displays for this option',
+};
+
+// What a shopper needs to know to get this price.
+function termsOf(deal, verdict) {
+  const terms = ['No coupon code: the sale price is already the price on the product page.'];
+  if (deal.variant) terms.push(`Checked for the option "${escapeHtml(deal.variant)}"; other colors or sizes can cost more.`);
+  if (/last call|final sale/i.test(deal.name)) terms.push('Marked as a last-call or final-sale item by the store: check its return terms.');
+  if (verdict.lastYear) {
+    const then = verdict.lastYear.price;
+    terms.push(`Black Friday week 2025 (${dayLabel(verdict.lastYear.date)}): ${money(then)} on this page, ${deal.sale < then * 0.995 ? `so this year is ${money(then - deal.sale)} cheaper` : deal.sale > then * 1.005 ? `so last year was ${money(deal.sale - then)} cheaper` : 'the same as this year'}.`);
+  }
+  return terms;
+}
+
 function historyRows(deal) {
   const earlier = new Set(earlierPrices(deal));
   const rows = deal.history.map((point) => `<tr>
@@ -49,7 +68,8 @@ export function renderDealSheet(item, judged) {
           <span class="price-save">save ${money(deal.usual - deal.sale)}</span>
         </div>
         <a class="go go-big" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">See it at ${store} ↗</a>
-        <p class="checked">Price checked ${checkedLabel(deal.checked)} on the ${escapeHtml(deal.host)} product page${deal.variant ? `, option "${escapeHtml(deal.variant)}"` : ''}.</p>
+        <p class="checked">Price checked ${checkedLabel(deal.checked)} on the ${escapeHtml(deal.host)} product page${deal.variant ? `, option "${escapeHtml(deal.variant)}"` : ''} (${HOW_READ[deal.how] || 'product page'}).</p>
+        <ul class="terms">${termsOf(deal, verdict).map((term) => `<li>${term}</li>`).join('')}</ul>
       </div>
       <aside class="sheet-verdict verdict-${verdict.key}">
         <span class="stamp stamp-${verdict.key}">${VERDICTS[verdict.key].label}</span>

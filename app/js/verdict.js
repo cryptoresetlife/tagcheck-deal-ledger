@@ -30,15 +30,23 @@ export function earlierPrices(deal) {
   return deal.history.filter((point) => Date.parse(point.date) < cutoff);
 }
 
+// What the same page charged over last year's Black Friday week (Nov 21 to Dec 2, 2025), if a capture exists.
+export function lastBlackFriday(deal) {
+  const inWeek = deal.history.filter((point) => point.date >= '2025-11-21' && point.date <= '2025-12-02');
+  return inWeek.length ? inWeek.reduce((best, point) => (point.price < best.price ? point : best)) : null;
+}
+
 export function judgeDeal(deal) {
   const earlier = earlierPrices(deal);
   const storeCut = percentOff(deal.sale, deal.usual);
+  const lastYear = lastBlackFriday(deal);
   if (earlier.length < 2) {
     return {
       key: 'unproven',
       storeCut,
       realCut: null,
       wasInflated: false,
+      lastYear,
       evidence: earlier.length
         ? `Only 1 archived price (${money(earlier[0].price)} on ${dayLabel(earlier[0].date)}); the ${money(deal.usual)} "was" price is the store's own claim.`
         : `No archived price for this page; the ${money(deal.usual)} "was" price is the store's own claim.`,
@@ -75,5 +83,5 @@ export function judgeDeal(deal) {
   }
 
   const bonus = { low: 12, good: 4, routine: -15, flat: -25 }[key];
-  return { key, storeCut, realCut, wasInflated, typical, lowest, highest, earlierCount: earlier.length, evidence, score: realCut + bonus };
+  return { key, storeCut, realCut, wasInflated, lastYear, typical, lowest, highest, earlierCount: earlier.length, evidence, score: realCut + bonus };
 }

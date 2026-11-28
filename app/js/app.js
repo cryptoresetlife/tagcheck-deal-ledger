@@ -1,7 +1,8 @@
 // Tagcheck's entry point: judges every deal once, then keeps the page in step with the address bar's hash,
 // showing either the filtered ledger or one deal's record.
 
-import { CHECK_RUN, DEALS } from '../data/deals.js';
+import { CHECK_RUN } from '../data/deals.js';
+import { loadDeals } from './deal-model.js';
 import { checkedLabel, plural } from './format.js';
 import { EMPTY_QUERY, filterDeals, parseHash, sortDeals, toHash } from './query.js';
 import { judgeDeal } from './verdict.js';
@@ -9,6 +10,7 @@ import { renderControls, wireControls } from './views/controls-view.js';
 import { renderDealSheet } from './views/deal-sheet.js';
 import { renderLedger } from './views/ledger-view.js';
 
+const DEALS = loadDeals();
 const judged = DEALS.map((deal) => ({ deal, verdict: judgeDeal(deal) }));
 let query = { ...EMPTY_QUERY };
 
