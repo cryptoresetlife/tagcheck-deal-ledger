@@ -1,6 +1,7 @@
 // The deal ledger: one row per deal with its verdict stamp, product, store, prices, evidence, check time and
 // store link. Rows become stacked cards on a phone (see css/ledger.css).
 
+import { bestElsewhere, compareLabel } from '../compare.js';
 import { checkedLabel, escapeHtml, money, plural } from '../format.js';
 import { SORT_NOTES } from '../query.js';
 import { priceSparkline } from '../sparkline.js';
@@ -14,6 +15,13 @@ function lastYearNote(deal, verdict) {
   return `<span class="price-lastyear is-${tone}" title="Price on this page during Black Friday week 2025">BF 2025: ${money(then)}</span>`;
 }
 
+// "Same price at Amazon" / "$20 cheaper at Amazon: $149.99", when the product was also read at another store.
+function elsewhereNote(deal) {
+  const rival = bestElsewhere(deal);
+  if (!rival) return '';
+  return `<p class="elsewhere is-${rival.standing}"><a href="${escapeHtml(rival.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(compareLabel(deal, rival))}</a></p>`;
+}
+
 function dealRow({ deal, verdict }) {
   const name = escapeHtml(deal.name);
   const store = escapeHtml(deal.store);
@@ -22,6 +30,7 @@ function dealRow({ deal, verdict }) {
     <div class="deal-what">
       <h3><a href="#/deal/${encodeURIComponent(deal.id)}">${name}</a></h3>
       <p class="deal-meta"><b>${store}</b> · ${escapeHtml(deal.cat)}${deal.variant ? ` · ${escapeHtml(deal.variant)}` : ''}</p>
+      ${elsewhereNote(deal)}
     </div>
     <div class="deal-price">
       <span class="price-now">${money(deal.sale)}</span>

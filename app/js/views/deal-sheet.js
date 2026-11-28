@@ -1,5 +1,6 @@
 // One deal's full record: prices, verdict and how it was reached, and every price point with its source link.
 
+import { compareTo } from '../compare.js';
 import { checkedLabel, dayLabel, escapeHtml, money, percentOff } from '../format.js';
 import { priceSparkline } from '../sparkline.js';
 import { VERDICTS, earlierPrices } from '../verdict.js';
@@ -38,6 +39,25 @@ function historyRows(deal) {
       <td><a href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(deal.host)} product page ↗</a>, read ${checkedLabel(deal.checked)}</td>
     </tr>`);
   return rows.join('');
+}
+
+// The same product at the other stores it was read at, cheapest first, beside this deal's own store.
+function elsewhereTable(deal) {
+  const others = [...(deal.elsewhere || [])].sort((a, b) => a.price - b.price);
+  if (!others.length) return '';
+  const words = { cheaper: 'cheaper than this deal', dearer: 'dearer than this deal', same: 'same price' };
+  const rows = others.map((other) => `<tr class="other-${compareTo(deal, other)}">
+      <td><b>${escapeHtml(other.store)}</b></td>
+      <td class="num">${money(other.price)}</td>
+      <td>${words[compareTo(deal, other)]}</td>
+      <td><a href="${escapeHtml(other.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(other.listing)} ↗</a></td>
+      <td>${checkedLabel(other.checked)}</td>
+    </tr>`).join('');
+  return `<h3>Same product at other stores</h3>
+    <div class="table-wrap"><table class="record">
+      <thead><tr><th>Store</th><th class="num">Price</th><th>Against ${escapeHtml(deal.store)}'s ${money(deal.sale)}</th><th>Listing read</th><th>Checked</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
 }
 
 function siblingLinks(deal, judged) {
@@ -85,5 +105,6 @@ export function renderDealSheet(item, judged) {
       <thead><tr><th>Date</th><th class="num">Price at ${store}</th><th class="num">Against today</th><th>Where it was read</th></tr></thead>
       <tbody>${historyRows(deal)}</tbody>
     </table></div>
+    ${elsewhereTable(deal)}
     ${siblingLinks(deal, judged)}`;
 }

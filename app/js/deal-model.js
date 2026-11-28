@@ -2,7 +2,9 @@
 // A record keeps each archived price as [capture timestamp, price]; the timestamp gives both the date and the
 // Wayback Machine address of the capture it was read from.
 
-import { DEALS } from '../data/deals.js';
+import { CHECK_RUN, DEALS } from '../data/deals.js';
+
+export { CHECK_RUN };
 
 const WAYBACK = 'https://web.archive.org/web/';
 

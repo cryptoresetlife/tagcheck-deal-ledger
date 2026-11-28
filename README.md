@@ -24,14 +24,15 @@ archived price is shown next to the discount on the tag.
 - `app/` is the whole site: static files, no build step, no network requests.
   - `index.html`, `css/ledger.css`
   - `js/app.js` (routing and wiring), `js/query.js` (search, filters, sorting, hash state),
-    `js/verdict.js` (the verdict rules), `js/deal-model.js` (expands the compact data records),
-    `js/sparkline.js`, `js/format.js`
+    `js/verdict.js` (the verdict rules), `js/compare.js` (the same product at another store),
+    `js/deal-model.js` (expands the compact data records), `js/sparkline.js`, `js/format.js`
   - `js/views/` (filter bar, deal ledger, one deal's price record)
   - `data/deals.js` (the checked deals and their archived prices, each with its source link)
 - `main.ts` hands the site in: it copies `app/` and `screenshots/` to the output directory and writes
   `dossier.json` with the kit's unchanged `vendor/makefun-frontend.ts`.
 - `tools/serve.mjs` serves `app/` locally; `tools/shoot.mjs` takes the screenshots in `screenshots/` with headless
-  Chrome (the views are listed in `tools/shots.json`).
+  Chrome (the views are listed in `tools/shots.json`); `tools/smoke.mjs` drives the running site in headless Chrome
+  and checks that search, every filter, sorting and the deal records work and that no request leaves the site.
 
 ## How the deals were checked
 

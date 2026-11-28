@@ -1,15 +1,15 @@
 // Tagcheck's entry point: judges every deal once, then keeps the page in step with the address bar's hash,
 // showing either the filtered ledger or one deal's record.
 
-import { CHECK_RUN } from '../data/deals.js';
-import { loadDeals } from './deal-model.js';
 import { checkedLabel, plural } from './format.js';
 import { EMPTY_QUERY, filterDeals, parseHash, sortDeals, toHash } from './query.js';
 import { judgeDeal } from './verdict.js';
 import { renderControls, wireControls } from './views/controls-view.js';
-import { renderDealSheet } from './views/deal-sheet.js';
 import { renderLedger } from './views/ledger-view.js';
 
+// The deal data is the site's heaviest file, so it is fetched once the page's shell is in place; the record view
+// of a single deal is fetched the first time a deal is opened.
+const { CHECK_RUN, loadDeals } = await import('./deal-model.js');
 const DEALS = loadDeals();
 const judged = DEALS.map((deal) => ({ deal, verdict: judgeDeal(deal) }));
 let query = { ...EMPTY_QUERY };
@@ -24,15 +24,16 @@ function showSiteStats() {
     `${CHECK_RUN.dropped} picked deals were left out because the store page did not confirm the price. Prices change: the store's page is the final word.`;
 }
 
-function showRoute() {
+async function showRoute() {
   const route = parseHash(location.hash);
   const onDeal = Boolean(route.dealId);
+  const sheet = onDeal ? await import('./views/deal-sheet.js') : null;
   document.getElementById('deal-controls').hidden = onDeal;
   document.getElementById('result-line').hidden = onDeal;
   document.getElementById('deal-ledger').hidden = onDeal;
   document.getElementById('deal-sheet').hidden = !onDeal;
   if (onDeal) {
-    renderDealSheet(judged.find((item) => item.deal.id === route.dealId), judged);
+    sheet.renderDealSheet(judged.find((item) => item.deal.id === route.dealId), judged);
     window.scrollTo(0, 0);
     return;
   }

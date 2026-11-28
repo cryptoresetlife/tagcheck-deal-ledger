@@ -3,6 +3,7 @@
 // (Wayback Machine captures of that page). Captures from the last days before the check belong to this sale and
 // are not counted as earlier evidence.
 
+import { bestElsewhere } from './compare.js';
 import { dayLabel, money, monthLabel, percentOff, plural } from './format.js';
 
 const SALE_WINDOW_DAYS = 10;
@@ -82,6 +83,10 @@ export function judgeDeal(deal) {
     evidence += ` The ${money(deal.usual)} "was" price never shows up: the highest was ${money(highest)}.`;
   }
 
+  // A lower price for the same product at another store counts against the deal, whatever its own history says.
+  const rival = bestElsewhere(deal);
+  const undercut = rival && rival.standing === 'cheaper' ? Math.round((1 - rival.price / deal.sale) * 100) : 0;
+  if (undercut) evidence = `Cheaper at ${rival.store} right now: ${money(rival.price)}. ${evidence}`;
   const bonus = { low: 12, good: 4, routine: -15, flat: -25 }[key];
-  return { key, storeCut, realCut, wasInflated, lastYear, typical, lowest, highest, earlierCount: earlier.length, evidence, score: realCut + bonus };
+  return { key, storeCut, realCut, wasInflated, lastYear, typical, lowest, highest, earlierCount: earlier.length, evidence, score: realCut + bonus - undercut * 2 };
 }
